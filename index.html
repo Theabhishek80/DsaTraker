@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0D12;
+    --panel:#12161D;
+    --panel-2:#171C24;
+    --border:#232A35;
+    --border-soft:#1A2029;
+    --text:#E4E8EE;
+    --text-dim:#8A93A3;
+    --text-faint:#57616F;
+    --blue:#5B8DEF;
+    --blue-dim:rgba(91,141,239,0.14);
+    --green:#34D399;
+    --green-dim:rgba(52,211,153,0.14);
+    --amber:#F2B84B;
+    --amber-dim:rgba(242,184,75,0.14);
+    --red:#F0605D;
+    --red-dim:rgba(240,96,93,0.14);
+    --mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans:'Inter', system-ui, -apple-system, sans-serif;
+    --radius:6px;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{background:var(--blue-dim); color:var(--text);}
+
+  a{color:inherit;}
+
+  button{
+    font-family:var(--sans);
+    cursor:pointer;
+  }
+
+  :focus-visible{
+    outline:2px solid var(--blue);
+    outline-offset:2px;
+    border-radius:3px;
+  }
+
+  .wrap{
+    max-width:840px;
+    margin:0 auto;
+    padding:28px 20px 80px;
+  }
+
+  /* ---------- Header ---------- */
+  .app-header{
+    margin-bottom:28px;
+  }
+  .app-header .kicker{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-faint);
+    letter-spacing:0.02em;
+    margin:0 0 6px;
+  }
+  .app-header h1{
+    font-size:clamp(28px, 5vw, 38px);
+    font-weight:800;
+    margin:0 0 6px;
+    letter-spacing:-0.02em;
+  }
+  .app-header .tagline{
+    color:var(--text-dim);
+    font-size:15px;
+    margin:0;
+  }
+
+  /* ---------- Stats ---------- */
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(120px,1fr));
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .stat-tile{
+    background:var(--panel);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius);
+    padding:14px 14px 12px;
+  }
+  .stat-tile .stat-value{
+    font-family:var(--mono);
+    font-size:22px;
+    font-weight:600;
+    line-height:1.1;
+  }
+  .stat-tile .stat-label{
+    font-size:11.5px;
+    color:var(--text-dim);
+    margin-top:5px;
+  }
+  .stat-tile.accent .stat-value{color:var(--blue);}
+
+  .overall-bar-row{
+    background:var(--panel);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    margin-bottom:28px;
+  }
+  .overall-bar-row .obr-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:9px;
+  }
+  .obr-top span:first-child{font-size:13px; color:var(--text-dim);}
+  .obr-top span:last-child{font-family:var(--mono); font-size:14px; color:var(--blue); font-weight:600;}
+  .bar-track{
+    height:8px;
+    background:var(--border-soft);
+    border-radius:5px;
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    background:var(--blue);
+    border-radius:5px;
+    transition:width .35s ease;
+  }
+
+  /* ---------- Current topic ---------- */
+  .current-panel{
+    position:relative;
+    background:linear-gradient(180deg, var(--blue-dim), transparent 60%), var(--panel);
+    border:1px solid rgba(91,141,239,0.35);
+    border-radius:8px;
+    padding:20px 20px 18px;
+    margin-bottom:28px;
+  }
+  .current-panel .cp-eyebrow{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--blue);
+    margin-bottom:10px;
+    font-weight:600;
+  }
+  .current-panel h2{
+    font-size:24px;
+    margin:0 0 4px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .current-panel .cp-phase{
+    color:var(--text-dim);
+    font-size:13.5px;
+    margin-bottom:14px;
+  }
+  .cp-progress-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:14px;
+  }
+  .cp-progress-row .bar-track{flex:1;}
+  .cp-progress-row .cp-fraction{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--text-dim);
+    white-space:nowrap;
+  }
+  .cp-meta{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .cp-meta-item{
+    background:rgba(255,255,255,0.02);
+    border:1px solid var(--border-soft);
+    border-radius:5px;
+    padding:10px 12px;
+  }
+  .cp-meta-item .cmi-label{
+    font-size:11px;
+    color:var(--text-faint);
+    font-family:var(--mono);
+    margin-bottom:4px;
+  }
+  .cp-meta-item .cmi-value{
+    font-size:13.5px;
+    color:var(--text);
+  }
+  .current-panel.all-done{
+    text-align:center;
+    padding:32px 20px;
+  }
+  .current-panel.all-done h2{font-size:22px;}
+
+  /* ---------- Streak ---------- */
+  .streak-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    background:var(--panel);
+    border:1px solid var(--border-soft);
+    border-radius:var(--radius);
+    padding:13px 16px;
+    margin-bottom:28px;
+  }
+  .streak-label{
+    font-size:14.5px;
+  }
+  .streak-label strong{
+    font-family:var(--mono);
+    color:var(--amber);
+    font-weight:700;
+  }
+  .streak-actions{
+    display:flex;
+    gap:8px;
+  }
+  .btn{
+    border:1px solid var(--border);
+    background:var(--panel-2);
+    color:var(--text);
+    font-size:13px;
+    padding:8px 13px;
+    border-radius:5px;
+    transition:background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{background:#1D242F; border-color:#2C3546;}
+  .btn.primary{
+    background:var(--blue);
+    border-color:var(--blue);
+    color:#0A0D12;
+    font-weight:600;
+  }
+  .btn.primary:hover{background:#77A2F3;}
+  .btn.primary:disabled{
+    background:var(--green-dim);
+    border-color:rgba(52,211,153,0.35);
+    color:var(--green);
+    cursor:default;
+    font-weight:600;
+  }
+  .btn.ghost{background:transparent;}
+  .btn.danger-ghost{color:var(--text-dim);}
+  .btn.danger-ghost:hover{color:var(--red); border-color:rgba(240,96,93,0.4);}
+
+  /* ---------- Section title ---------- */
+  .section-title-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .section-title-row h3{
+    font-size:13px;
+    font-family:var(--mono);
+    color:var(--text-dim);
+    font-weight:600;
+    margin:0;
+    letter-spacing:0.02em;
+  }
+  .expand-toggle{
+    font-size:12.5px;
+    color:var(--text-dim);
+    background:none;
+    border:none;
+    text-decoration:underline;
+    text-underline-offset:2px;
+    padding:2px;
+  }
+  .expand-toggle:hover{color:var(--text);}
+
+  /* ---------- Phase cards ---------- */
+  .phase-list{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-bottom:32px;
+  }
+  .phase-card{
+    background:var(--panel);
+    border:1px solid var(--border-soft);
+    border-left:3px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .phase-card.is-current{border-left-color:var(--blue);}
+  .phase-card.is-complete{border-left-color:var(--green);}
+
+  .phase-header{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 14px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .phase-num{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-faint);
+    width:24px;
+    flex-shrink:0;
+  }
+  .is-current .phase-num{color:var(--blue);}
+  .is-complete .phase-num{color:var(--green);}
+
+  .phase-title-block{flex:1; min-width:0;}
+  .phase-title-block .pt-title{
+    font-size:14.5px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .status-pill{
+    font-family:var(--mono);
+    font-size:10.5px;
+    padding:2px 7px;
+    border-radius:20px;
+    font-weight:600;
+    letter-spacing:0.02em;
+  }
+  .status-pill.current{background:var(--blue-dim); color:var(--blue);}
+  .status-pill.complete{background:var(--green-dim); color:var(--green);}
+
+  .phase-mini-bar{
+    width:64px;
+    flex-shrink:0;
+  }
+  .phase-mini-bar .bar-track{height:5px;}
+  .phase-mini-pct{
+    font-family:var(--mono);
+    font-size:11.5px;
+    color:var(--text-dim);
+    width:34px;
+    text-align:right;
+    flex-shrink:0;
+  }
+
+  .revision-picker{
+    display:flex;
+    gap:3px;
+    flex-shrink:0;
+  }
+  .rev-dot{
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    border:1px solid var(--border);
+    background:var(--panel-2);
+    font-size:11px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    opacity:.45;
+    transition:opacity .15s ease, transform .1s ease;
+  }
+  .rev-dot:hover{opacity:.85;}
+  .rev-dot.active{opacity:1; border-color:currentColor;}
+  .rev-dot[data-status="strong"]{color:var(--green);}
+  .rev-dot[data-status="needs"]{color:var(--amber);}
+  .rev-dot[data-status="weak"]{color:var(--red);}
+
+  .chevron{
+    width:14px;
+    height:14px;
+    flex-shrink:0;
+    transition:transform .18s ease;
+    color:var(--text-faint);
+  }
+  .phase-card.expanded .chevron{transform:rotate(180deg);}
+
+  .phase-body{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .25s ease;
+  }
+  .phase-card.expanded .phase-body{max-height:4000px;}
+
+  .phase-body-inner{
+    padding:2px 16px 16px 50px;
+  }
+  .group-block{margin-bottom:14px;}
+  .group-block:last-child{margin-bottom:0;}
+  .group-label{
+    font-family:var(--mono);
+    font-size:11px;
+    color:var(--text-faint);
+    margin-bottom:7px;
+    text-transform:none;
+  }
+  .item-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .item-row{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:5px 6px;
+    border-radius:4px;
+  }
+  .item-row:hover{background:rgba(255,255,255,0.025);}
+
+  .check-input{
+    position:absolute;
+    opacity:0;
+    width:1px; height:1px;
+  }
+  .check-box{
+    width:16px;
+    height:16px;
+    flex-shrink:0;
+    border:1.5px solid var(--border);
+    border-radius:4px;
+    background:var(--panel-2);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:background .12s ease, border-color .12s ease;
+  }
+  .check-input:checked + .check-box{
+    background:var(--green);
+    border-color:var(--green);
+  }
+  .check-input:focus-visible + .check-box{
+    outline:2px solid var(--blue);
+    outline-offset:2px;
+  }
+  .check-box svg{
+    width:10px; height:10px;
+    opacity:0;
+    transition:opacity .1s ease;
+  }
+  .check-input:checked + .check-box svg{opacity:1;}
+
+  .item-text{
+    font-size:13.5px;
+    color:var(--text);
+  }
+  .check-input:checked ~ .item-text{
+    color:var(--text-faint);
+    text-decoration:line-through;
+    text-decoration-color:var(--border);
+  }
+  .item-row.problem-row .item-text::before{
+    content:"";
+  }
+  .problem-tag{
+    font-family:var(--mono);
+    font-size:9.5px;
+    color:var(--text-faint);
+    border:1px solid var(--border);
+    border-radius:3px;
+    padding:0 4px;
+    flex-shrink:0;
+  }
+
+  /* ---------- Footer ---------- */
+  .footer-row{
+    display:flex;
+    justify-content:center;
+    padding-top:8px;
+  }
+  .footer-note{
+    text-align:center;
+    color:var(--text-faint);
+    font-size:12px;
+    margin-top:14px;
+  }
+
+  @media (max-width:520px){
+    .cp-meta{grid-template-columns:1fr;}
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+    .phase-body-inner{padding-left:16px;}
+    .revision-picker{display:none;}
+    .phase-header{flex-wrap:wrap;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="app-header">
+    <p class="kicker">// DSA ROADMAP</p>
+    <h1>DSA Command Center</h1>
+    <p class="tagline">Learn → Practice → Revise → Master</p>
+  </header>
+
+  <div class="stat-grid" id="statGrid">
+    <div class="stat-tile accent">
+      <div class="stat-value" id="statOverallPct">0%</div>
+      <div class="stat-label">Overall Progress</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value" id="statTopicsDone">0</div>
+      <div class="stat-label">Completed Topics</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value" id="statTopicsTotal">0</div>
+      <div class="stat-label">Total Topics</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value" id="statProblemsDone">0</div>
+      <div class="stat-label">Completed Problems</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-value" id="statCurrentPhase" style="font-size:15px;">—</div>
+      <div class="stat-label">Current Phase</div>
+    </div>
+  </div>
+
+  <div class="overall-bar-row">
+    <div class="obr-top">
+      <span>Overall progress</span>
+      <span id="obrPct">0%</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="obrFill" style="width:0%"></div></div>
+  </div>
+
+  <div id="currentPanelSlot"></div>
+
+  <div class="streak-row">
+    <div class="streak-label">Study Streak: <strong id="streakCount">0</strong> days 🔥</div>
+    <div class="streak-actions">
+      <button class="btn primary" id="btnStudied">Studied Today</button>
+      <button class="btn ghost danger-ghost" id="btnResetStreak">Reset Progress</button>
+    </div>
+  </div>
+
+  <div class="section-title-row">
+    <h3>ROADMAP — 16 PHASES</h3>
+    <button class="expand-toggle" id="btnExpandAll">expand all</button>
+  </div>
+
+  <div class="phase-list" id="phaseList"></div>
+
+  <div class="footer-row">
+    <button class="btn ghost danger-ghost" id="btnResetAll">Reset All Progress</button>
+  </div>
+  <p class="footer-note">Progress is saved automatically in this browser (localStorage). No account, no server.</p>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ DATA ============ */
+  var PHASES = [
+    { id:"ph0", title:"DSA Foundation",
+      groups:[{label:null, items:[
+        "Time Complexity — Big O","Space Complexity","Best / Average / Worst Case",
+        "Understanding Constraints","Basic Recursion Concept","Dry Run / Tracing Code",
+        "Identifying DSA Patterns"
+      ]}], problems:null },
+
+    { id:"ph1", title:"Arrays",
+      groups:[{label:null, items:[
+        "Array Traversal","Insert / Delete","Search","Min / Max","Frequency","Reverse Array",
+        "Rotate Array","Swap Elements","Prefix Sum","Suffix Sum","Running Sum","Difference Array",
+        "Kadane's Algorithm","Two Pointers","Sliding Window"
+      ]}],
+      problems:[
+        "Two Sum","Best Time to Buy and Sell Stock","Maximum Subarray","Pivot Index","Move Zeroes",
+        "Remove Duplicates","Majority Element","Missing Number","Single Number","Merge Sorted Array",
+        "Rotate Array","Product of Array Except Self","Container With Most Water"
+      ]},
+
+    { id:"ph2", title:"Strings",
+      groups:[{label:null, items:[
+        "String Traversal","Character Frequency","ASCII / Character Concepts","String Comparison",
+        "StringBuilder","Reverse String","Palindrome","Anagram","Substring","Subsequence",
+        "Two Pointers on Strings","Sliding Window on Strings"
+      ]}],
+      problems:[
+        "Valid Palindrome","Valid Anagram","Longest Common Prefix","First Unique Character",
+        "Reverse Words","Longest Substring Without Repeating Characters","Group Anagrams"
+      ]},
+
+    { id:"ph3", title:"Searching & Sorting",
+      groups:[
+        {label:"Searching", items:[
+          "Linear Search","Binary Search","Search Space","Lower Bound","Upper Bound",
+          "First / Last Occurrence","Search in Rotated Sorted Array","Binary Search on Answer"
+        ]},
+        {label:"Sorting", items:[
+          "Bubble Sort","Selection Sort","Insertion Sort","Merge Sort","Quick Sort",
+          "Counting Sort","Java Sorting Utilities"
+        ]}
+      ], problems:null },
+
+    { id:"ph4", title:"Hashing",
+      groups:[{label:null, items:[
+        "HashMap","HashSet","Frequency Map","Key → Value","Duplicate Detection",
+        "Frequency Counting","Lookup Optimization","HashMap + Array","HashMap + String","HashSet + Array"
+      ]}],
+      problems:[
+        "Two Sum","Contains Duplicate","Valid Anagram","Intersection of Two Arrays",
+        "First Unique Character","Majority Element","Longest Consecutive Sequence","Subarray Sum Equals K"
+      ]},
+
+    { id:"ph5", title:"Linked List",
+      groups:[{label:null, items:[
+        "Linked List Concept","Node","Head","Tail","Singly Linked List","Doubly Linked List",
+        "Insert","Delete","Search","Traversal","Reverse Linked List","Fast & Slow Pointer",
+        "Cycle Detection","Find Middle","Merge Linked Lists"
+      ]}],
+      problems:[
+        "Reverse Linked List","Middle of Linked List","Linked List Cycle","Merge Two Sorted Lists",
+        "Remove Nth Node From End","Palindrome Linked List","Intersection of Two Linked Lists"
+      ]},
+
+    { id:"ph6", title:"Stack & Queue",
+      groups:[
+        {label:"Stack", items:[
+          "Stack Concept","Push","Pop","Peek","Stack Using Array","Stack Using Linked List",
+          "Deque","Monotonic Stack"
+        ]},
+        {label:"Queue", items:[
+          "Queue Concept","Enqueue","Dequeue","Circular Queue","Deque","Priority Queue"
+        ]}
+      ],
+      problems:[
+        "Valid Parentheses","Min Stack","Daily Temperatures","Next Greater Element",
+        "Evaluate Reverse Polish Notation","Implement Queue Using Stack","Sliding Window Maximum"
+      ]},
+
+    { id:"ph7", title:"Recursion",
+      groups:[{label:null, items:[
+        "Recursion Concept","Base Condition","Recursive Call","Call Stack","Dry Run Recursion",
+        "Recursion Tree","Multiple Recursive Calls","Backtracking Introduction"
+      ]}],
+      problems:[
+        "Factorial","Fibonacci","Sum of N Numbers","Reverse String","Power","Array Recursion",
+        "Generate Subsets","Generate Permutations"
+      ]},
+
+    { id:"ph8", title:"Backtracking",
+      groups:[{label:null, items:[
+        "Backtracking Concept","Choose","Explore","Undo","Subsets","Subset Sum","Permutations",
+        "Combinations","Combination Sum","N-Queens","Maze Problems"
+      ]}],
+      problems:["Subsets","Permutations","Combination Sum","Letter Combinations","N-Queens"]},
+
+    { id:"ph9", title:"Trees",
+      groups:[
+        {label:"Fundamentals", items:[
+          "Tree Terminology","Root","Parent","Child","Leaf","Height","Depth",
+          "Binary Tree","Binary Search Tree"
+        ]},
+        {label:"Traversals", items:[
+          "Preorder","Inorder","Postorder","Level Order","Recursive Traversal","Iterative Traversal"
+        ]}
+      ],
+      problems:[
+        "Maximum Depth","Same Tree","Invert Binary Tree","Symmetric Tree","Diameter of Binary Tree",
+        "Balanced Binary Tree","Level Order Traversal","Lowest Common Ancestor"
+      ]},
+
+    { id:"ph10", title:"Binary Search Tree",
+      groups:[{label:null, items:[
+        "BST Properties","Search","Insert","Delete","Minimum","Maximum","Inorder Property",
+        "Validate BST","Lowest Common Ancestor","Kth Smallest Element"
+      ]}], problems:null },
+
+    { id:"ph11", title:"Heap / Priority Queue",
+      groups:[{label:null, items:[
+        "Heap Concept","Min Heap","Max Heap","Complete Binary Tree","Heapify","Insert","Delete",
+        "Priority Queue","Top K Pattern"
+      ]}],
+      problems:[
+        "Kth Largest Element","Kth Smallest Element","Top K Frequent Elements",
+        "Merge K Sorted Lists","Find Median from Data Stream"
+      ]},
+
+    { id:"ph12", title:"Greedy",
+      groups:[{label:null, items:[
+        "Greedy Concept","Local vs Global Optimum","Sorting + Greedy","Two Pointers + Greedy",
+        "Interval Greedy","Activity Selection","Fractional Knapsack","Jump Game","Gas Station",
+        "Merge Intervals"
+      ]}], problems:null },
+
+    { id:"ph13", title:"Graphs",
+      groups:[
+        {label:"Fundamentals", items:[
+          "Graph Terminology","Vertex","Edge","Directed Graph","Undirected Graph",
+          "Weighted Graph","Unweighted Graph","Adjacency Matrix","Adjacency List"
+        ]},
+        {label:"Traversal", items:[
+          "BFS","DFS","Visited Array","Connected Components","Cycle Detection"
+        ]},
+        {label:"Advanced", items:[
+          "Topological Sort","Kahn's Algorithm","Dijkstra","Bellman-Ford","Floyd-Warshall",
+          "Minimum Spanning Tree","Prim's Algorithm","Kruskal's Algorithm","Disjoint Set Union"
+        ]}
+      ],
+      problems:[
+        "Number of Islands","Flood Fill","Clone Graph","Course Schedule","Rotting Oranges",
+        "Shortest Path","Network Delay Time"
+      ]},
+
+    { id:"ph14", title:"Dynamic Programming",
+      groups:[
+        {label:"Foundation", items:[
+          "What is DP?","Overlapping Subproblems","Optimal Substructure","Memoization",
+          "Tabulation","Space Optimization"
+        ]},
+        {label:"Patterns", items:[
+          "1D DP","2D DP","Knapsack","Subsequence DP","Grid DP","String DP","Partition DP"
+        ]}
+      ],
+      problems:[
+        "Climbing Stairs","House Robber","Coin Change","Unique Paths","0/1 Knapsack",
+        "Longest Common Subsequence","Longest Increasing Subsequence","Edit Distance"
+      ]},
+
+    { id:"ph15", title:"Advanced DSA",
+      groups:[{label:null, items:[
+        "Trie","Segment Tree","Fenwick Tree","Advanced Graphs","Advanced DP","Bit Manipulation",
+        "Bitmasking","Advanced String Algorithms","KMP","Rabin-Karp"
+      ]}], problems:null }
+  ];
+
+  var STORAGE_KEY = "dsaCommandCenterState_v1";
+
+  /* ============ Build flat lookup + order ============ */
+  var itemsById = {};      // id -> {label, phaseIdx, type}
+  var flatOrder = [];      // ordered array of ids across whole roadmap
+  var totalTopics = 0, totalProblems = 0;
+
+  PHASES.forEach(function(phase, pIdx){
+    phase.groups.forEach(function(group, gIdx){
+      group.items.forEach(function(label, iIdx){
+        var id = phase.id + "-g" + gIdx + "-i" + iIdx;
+        itemsById[id] = {label:label, phaseIdx:pIdx, type:"topic"};
+        flatOrder.push(id);
+        totalTopics++;
+      });
+    });
+    if (phase.problems){
+      phase.problems.forEach(function(label, iIdx){
+        var id = phase.id + "-p" + iIdx;
+        itemsById[id] = {label:label, phaseIdx:pIdx, type:"problem"};
+        flatOrder.push(id);
+        totalProblems++;
+      });
+    }
+  });
+
+  // Precompute, per phase, the list of item ids belonging to it (in order)
+  var idsByPhase = PHASES.map(function(){ return []; });
+  flatOrder.forEach(function(id){
+    idsByPhase[itemsById[id].phaseIdx].push(id);
+  });
+
+  /* ============ State ============ */
+  function defaultState(){
+    return { checked:{}, revision:{}, streak:{count:0, lastDate:null}, expanded:{} };
+  }
+  var state = loadState();
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      var d = defaultState();
+      return {
+        checked: parsed.checked || d.checked,
+        revision: parsed.revision || d.revision,
+        streak: parsed.streak || d.streak,
+        expanded: parsed.expanded || d.expanded
+      };
+    }catch(e){
+      return defaultState();
+    }
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  /* ============ Derived stats ============ */
+  function phaseStats(pIdx){
+    var ids = idsByPhase[pIdx];
+    var total = ids.length;
+    var done = ids.filter(function(id){ return !!state.checked[id]; }).length;
+    return { total:total, done:done, pct: total ? Math.round(done/total*100) : 0, complete: total>0 && done===total };
+  }
+
+  function overallStats(){
+    var topicsDone = 0, problemsDone = 0;
+    flatOrder.forEach(function(id){
+      if (state.checked[id]){
+        if (itemsById[id].type === "topic") topicsDone++; else problemsDone++;
+      }
+    });
+    var totalAll = totalTopics + totalProblems;
+    var doneAll = topicsDone + problemsDone;
+    return {
+      topicsDone: topicsDone, topicsTotal: totalTopics,
+      problemsDone: problemsDone, problemsTotal: totalProblems,
+      pct: totalAll ? Math.round(doneAll/totalAll*100) : 0
+    };
+  }
+
+  function findCurrentPhaseIdx(){
+    for (var i=0;i<PHASES.length;i++){
+      if (!phaseStats(i).complete) return i;
+    }
+    return -1; // all complete
+  }
+
+  function findCurrentItemId(phaseIdx){
+    var ids = idsByPhase[phaseIdx];
+    for (var i=0;i<ids.length;i++){
+      if (!state.checked[ids[i]]) return ids[i];
+    }
+    return null;
+  }
+
+  /* ============ Rendering ============ */
+  var phaseListEl = document.getElementById("phaseList");
+  var currentPanelSlot = document.getElementById("currentPanelSlot");
+
+  function checkSvg(){
+    return '<svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.2 11.5L13 4.5" stroke="#0A0D12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function chevronSvg(){
+    return '<svg class="chevron" viewBox="0 0 16 16" fill="none"><path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  function renderPhaseList(){
+    var currentIdx = findCurrentPhaseIdx();
+    var html = "";
+
+    PHASES.forEach(function(phase, pIdx){
+      var st = phaseStats(pIdx);
+      var isCurrent = pIdx === currentIdx;
+      var isComplete = st.complete;
+      var expanded = !!state.expanded[phase.id] || isCurrent;
+
+      var cardClasses = "phase-card" + (isCurrent?" is-current":"") + (isComplete?" is-complete":"") + (expanded?" expanded":"");
+
+      var pill = "";
+      if (isComplete) pill = '<span class="status-pill complete">DONE</span>';
+      else if (isCurrent) pill = '<span class="status-pill current">CURRENT</span>';
+
+      var revStatus = state.revision[phase.id] || null;
+      var revPicker =
+        '<div class="revision-picker" data-phase="'+phase.id+'">' +
+          '<button class="rev-dot'+(revStatus==="strong"?" active":"")+'" data-status="strong" title="Strong" aria-label="Mark strong">🟢</button>' +
+          '<button class="rev-dot'+(revStatus==="needs"?" active":"")+'" data-status="needs" title="Needs revision" aria-label="Mark needs revision">🟡</button>' +
+          '<button class="rev-dot'+(revStatus==="weak"?" active":"")+'" data-status="weak" title="Weak" aria-label="Mark weak">🔴</button>' +
+        '</div>';
+
+      var groupsHtml = phase.groups.map(function(group, gIdx){
+        var itemsHtml = group.items.map(function(label, iIdx){
+          var id = phase.id + "-g" + gIdx + "-i" + iIdx;
+          var checked = !!state.checked[id];
+          return renderItemRow(id, label, checked, false);
+        }).join("");
+        return '<div class="group-block">' +
+          (group.label ? '<div class="group-label">'+escapeHtml(group.label)+'</div>' : '') +
+          '<ul class="item-list">'+itemsHtml+'</ul>' +
+        '</div>';
+      }).join("");
+
+      var problemsHtml = "";
+      if (phase.problems){
+        var pItemsHtml = phase.problems.map(function(label, iIdx){
+          var id = phase.id + "-p" + iIdx;
+          var checked = !!state.checked[id];
+          return renderItemRow(id, label, checked, true);
+        }).join("");
+        problemsHtml = '<div class="group-block">' +
+          '<div class="group-label">Problems</div>' +
+          '<ul class="item-list">'+pItemsHtml+'</ul>' +
+        '</div>';
+      }
+
+      html +=
+        '<div class="'+cardClasses+'" data-phase-card="'+phase.id+'">' +
+          '<div class="phase-header" data-phase-toggle="'+phase.id+'">' +
+            '<div class="phase-num">'+String(pIdx).padStart(2,"0")+'</div>' +
+            '<div class="phase-title-block">' +
+              '<div class="pt-title">'+escapeHtml(phase.title)+pill+'</div>' +
+            '</div>' +
+            revPicker +
+            '<div class="phase-mini-bar"><div class="bar-track"><div class="bar-fill" style="width:'+st.pct+'%"></div></div></div>' +
+            '<div class="phase-mini-pct">'+st.pct+'%</div>' +
+            chevronSvg() +
+          '</div>' +
+          '<div class="phase-body">' +
+            '<div class="phase-body-inner">' + groupsHtml + problemsHtml + '</div>' +
+          '</div>' +
+        '</div>';
+    });
+
+    phaseListEl.innerHTML = html;
+  }
+
+  function renderItemRow(id, label, checked, isProblem){
+    return '<li class="item-row'+(isProblem?" problem-row":"")+'">' +
+      '<label style="display:flex; align-items:center; gap:9px; cursor:pointer; width:100%;">' +
+        '<input type="checkbox" class="check-input" data-item-id="'+id+'" '+(checked?"checked":"")+'>' +
+        '<span class="check-box">'+checkSvg()+'</span>' +
+        '<span class="item-text">'+escapeHtml(label)+'</span>' +
+        (isProblem ? '<span class="problem-tag">PROB</span>' : '') +
+      '</label>' +
+    '</li>';
+  }
+
+  function renderCurrentPanel(){
+    var currentIdx = findCurrentPhaseIdx();
+
+    if (currentIdx === -1){
+      currentPanelSlot.innerHTML =
+        '<div class="current-panel all-done">' +
+          '<div class="cp-eyebrow" style="justify-content:center;">🎉 ROADMAP COMPLETE</div>' +
+          '<h2>All 16 phases done.</h2>' +
+          '<p class="cp-phase">Every topic and problem on this roadmap is checked off. Time to move to mock interviews and timed practice.</p>' +
+        '</div>';
+      return;
+    }
+
+    var phase = PHASES[currentIdx];
+    var st = phaseStats(currentIdx);
+    var curId = findCurrentItemId(currentIdx);
+    var curMeta = curId ? itemsById[curId] : null;
+
+    var globalIdx = flatOrder.indexOf(curId);
+    var nextId = globalIdx >= 0 && globalIdx < flatOrder.length-1 ? flatOrder[globalIdx+1] : null;
+    var nextLabel = nextId ? itemsById[nextId].label : "You're at the final item on the roadmap.";
+
+    var problemsRemaining = 0;
+    if (phase.problems){
+      phase.problems.forEach(function(label, iIdx){
+        var id = phase.id + "-p" + iIdx;
+        if (!state.checked[id]) problemsRemaining++;
+      });
+    }
+
+    var whatToLearn = curMeta ? curMeta.label : "—";
+    var typeLabel = curMeta && curMeta.type === "problem" ? "Solve this problem" : "Study this topic";
+
+    currentPanelSlot.innerHTML =
+      '<div class="current-panel">' +
+        '<div class="cp-eyebrow">🔥 CURRENT TOPIC</div>' +
+        '<h2>'+escapeHtml(whatToLearn)+'</h2>' +
+        '<div class="cp-phase">Phase '+currentIdx+' — '+escapeHtml(phase.title)+'</div>' +
+        '<div class="cp-progress-row">' +
+          '<div class="bar-track"><div class="bar-fill" style="width:'+st.pct+'%"></div></div>' +
+          '<span class="cp-fraction">'+st.done+' / '+st.total+' tasks</span>' +
+        '</div>' +
+        '<div class="cp-meta">' +
+          '<div class="cp-meta-item"><div class="cmi-label">WHAT TO LEARN</div><div class="cmi-value">'+typeLabel+': '+escapeHtml(whatToLearn)+'</div></div>' +
+          '<div class="cp-meta-item"><div class="cmi-label">PROBLEMS REMAINING</div><div class="cmi-value">'+problemsRemaining+' in this phase</div></div>' +
+          '<div class="cp-meta-item" style="grid-column:1/-1;"><div class="cmi-label">NEXT UP</div><div class="cmi-value">'+escapeHtml(nextLabel)+'</div></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderStats(){
+    var ov = overallStats();
+    document.getElementById("statOverallPct").textContent = ov.pct + "%";
+    document.getElementById("statTopicsDone").textContent = ov.topicsDone;
+    document.getElementById("statTopicsTotal").textContent = ov.topicsTotal;
+    document.getElementById("statProblemsDone").textContent = ov.problemsDone;
+    document.getElementById("obrPct").textContent = ov.pct + "%";
+    document.getElementById("obrFill").style.width = ov.pct + "%";
+
+    var currentIdx = findCurrentPhaseIdx();
+    document.getElementById("statCurrentPhase").textContent =
+      currentIdx === -1 ? "Complete 🎉" : PHASES[currentIdx].title;
+  }
+
+  function renderStreak(){
+    document.getElementById("streakCount").textContent = state.streak.count || 0;
+    var today = todayStr();
+    var studiedToday = state.streak.lastDate === today;
+    var btn = document.getElementById("btnStudied");
+    btn.disabled = studiedToday;
+    btn.textContent = studiedToday ? "Studied ✓ Today" : "Studied Today";
+  }
+
+  function renderAll(){
+    renderStats();
+    renderCurrentPanel();
+    renderStreak();
+    renderPhaseList();
+  }
+
+  /* ============ Helpers ============ */
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function daysBetween(a, b){
+    var da = new Date(a+"T00:00:00");
+    var db = new Date(b+"T00:00:00");
+    return Math.round((db-da)/86400000);
+  }
+
+  /* ============ Event delegation ============ */
+  phaseListEl.addEventListener("click", function(e){
+    var revBtn = e.target.closest(".rev-dot");
+    if (revBtn){
+      e.stopPropagation();
+      var wrap = revBtn.closest(".revision-picker");
+      var phaseId = wrap.getAttribute("data-phase");
+      var status = revBtn.getAttribute("data-status");
+      state.revision[phaseId] = (state.revision[phaseId] === status) ? null : status;
+      if (state.revision[phaseId] === null) delete state.revision[phaseId];
+      saveState();
+      renderPhaseList();
+      return;
+    }
+
+    var toggle = e.target.closest("[data-phase-toggle]");
+    if (toggle){
+      var pid = toggle.getAttribute("data-phase-toggle");
+      state.expanded[pid] = !state.expanded[pid];
+      saveState();
+      renderPhaseList();
+    }
+  });
+
+  phaseListEl.addEventListener("change", function(e){
+    var input = e.target.closest(".check-input");
+    if (!input) return;
+    var id = input.getAttribute("data-item-id");
+    if (input.checked) state.checked[id] = true; else delete state.checked[id];
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById("btnExpandAll").addEventListener("click", function(){
+    var anyCollapsed = PHASES.some(function(p){ return !state.expanded[p.id]; });
+    PHASES.forEach(function(p){ state.expanded[p.id] = anyCollapsed; });
+    this.textContent = anyCollapsed ? "collapse all" : "expand all";
+    saveState();
+    renderPhaseList();
+  });
+
+  document.getElementById("btnStudied").addEventListener("click", function(){
+    var today = todayStr();
+    if (state.streak.lastDate === today) return;
+    if (state.streak.lastDate){
+      var gap = daysBetween(state.streak.lastDate, today);
+      state.streak.count = (gap === 1) ? (state.streak.count||0) + 1 : 1;
+    } else {
+      state.streak.count = 1;
+    }
+    state.streak.lastDate = today;
+    saveState();
+    renderStreak();
+  });
+
+  document.getElementById("btnResetStreak").addEventListener("click", function(){
+    if (!confirm("Reset your study streak? This only clears the streak, not your checklist progress.")) return;
+    state.streak = {count:0, lastDate:null};
+    saveState();
+    renderStreak();
+  });
+
+  document.getElementById("btnResetAll").addEventListener("click", function(){
+    if (!confirm("This will erase ALL saved progress — every checked topic, problem, revision tag, and your study streak. This cannot be undone. Continue?")) return;
+    state = defaultState();
+    saveState();
+    renderAll();
+    document.getElementById("btnExpandAll").textContent = "expand all";
+  });
+
+  /* ============ Init ============ */
+  renderAll();
+})();
+</script>
+</body>
+</html>
